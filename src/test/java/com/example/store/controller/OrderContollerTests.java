@@ -79,4 +79,22 @@ class OrderControllerTests {
                 .andExpect(jsonPath("$..description").value("Test Order"))
                 .andExpect(jsonPath("$..customer.name").value("John Doe"));
     }
+
+    @Test
+    void testGetOrderById() throws Exception {
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+        mockMvc.perform(get("/order/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.description").value("Test Order"));
+    }
+
+    @Test
+    void testGetOrderByIdNotFound() throws Exception {
+        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/order/999"))
+                .andExpect(status().isNotFound());
+    }
 }

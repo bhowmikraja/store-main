@@ -21,8 +21,12 @@ public class CustomerController {
     private final CustomerMapper customerMapper;
 
     @GetMapping
-    public List<CustomerDTO> getAllCustomers() {
-        return customerMapper.customersToCustomerDTOs(customerRepository.findAll());
+    public List<CustomerDTO> getAllCustomers(@RequestParam(value = "q", required = false) String q) {
+        if (q == null || q.isBlank()) {
+            return customerMapper.customersToCustomerDTOs(customerRepository.findAll());
+        }
+        return customerMapper.customersToCustomerDTOs(
+                customerRepository.searchByNameWordSubstring(q.trim()));
     }
 
     @PostMapping

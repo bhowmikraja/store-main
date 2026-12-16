@@ -62,4 +62,22 @@ class CustomerControllerTests {
                 .andExpect(jsonPath("$..name").value("John Doe"));
         ;
     }
+
+    @Test
+    void testGetCustomersWithQuery() throws Exception {
+        when(customerRepository.searchByNameWordSubstring("oh")).thenReturn(List.of(customer));
+
+        mockMvc.perform(get("/customer").param("q", "oh"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$..name").value("John Doe"));
+    }
+
+    @Test
+    void testGetCustomersWithBlankQueryReturnsAll() throws Exception {
+        when(customerRepository.findAll()).thenReturn(List.of(customer));
+
+        mockMvc.perform(get("/customer").param("q", "   "))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$..name").value("John Doe"));
+    }
 }

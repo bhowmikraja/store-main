@@ -79,6 +79,15 @@ paths:
       summary: Get Customers
       tags:
         - store
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: >-
+            Case-insensitive substring to match against a single word in the
+            customer's name. If omitted or blank, all customers are returned.
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -89,7 +98,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/Customer'
       operationId: getCustomers
-      description: Get all customers
+      description: Get all customers, or filter by a substring of a word in their name
     post:
       summary: Create Customer
       tags:

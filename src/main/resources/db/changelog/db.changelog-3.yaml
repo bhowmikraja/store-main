@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3-indexes
+      author: bhowmikraja@gmail.com
+      comment: Add pg_trgm GIN index on customer.name and FK index on order.customer_id to support Task 3 performance fixes
+      changes:
+        - sqlFile:
+            path: db/changelog/indexes.sql

@@ -15,11 +15,12 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest(properties = {
-        "spring.liquibase.enabled=false",
-        "spring.jpa.hibernate.ddl-auto=create-drop",
-        "spring.jpa.properties.hibernate.generate_statistics=true"
-})
+@DataJpaTest(
+        properties = {
+            "spring.liquibase.enabled=false",
+            "spring.jpa.hibernate.ddl-auto=create-drop",
+            "spring.jpa.properties.hibernate.generate_statistics=true"
+        })
 class CustomerRepositoryTests {
 
     @Autowired
@@ -32,16 +33,22 @@ class CustomerRepositoryTests {
     private EntityManager entityManager;
 
     private Statistics statistics() {
-        return entityManager.getEntityManagerFactory()
-                .unwrap(SessionFactory.class).getStatistics();
+        return entityManager
+                .getEntityManagerFactory()
+                .unwrap(SessionFactory.class)
+                .getStatistics();
     }
 
     @Test
     void findAll_fetchesOrdersWithoutNPlusOne() {
         Customer c = new Customer();
         c.setName("John Doe");
-        Order o1 = new Order(); o1.setDescription("A"); o1.setCustomer(c);
-        Order o2 = new Order(); o2.setDescription("B"); o2.setCustomer(c);
+        Order o1 = new Order();
+        o1.setDescription("A");
+        o1.setCustomer(c);
+        Order o2 = new Order();
+        o2.setDescription("B");
+        o2.setCustomer(c);
         c.setOrders(List.of(o1, o2));
         customerRepository.save(c);
         entityManager.flush();
@@ -59,24 +66,32 @@ class CustomerRepositoryTests {
 
     @Test
     void searchByNameWordSubstring_matchesWithinWordOnly() {
-        Customer john = new Customer(); john.setName("John Doe");
-        Customer jane = new Customer(); jane.setName("Jane Smith");
+        Customer john = new Customer();
+        john.setName("John Doe");
+        Customer jane = new Customer();
+        jane.setName("Jane Smith");
         customerRepository.saveAll(List.of(john, jane));
         entityManager.flush();
 
         assertThat(customerRepository.searchByNameWordSubstring("oh"))
-                .extracting(Customer::getName).containsExactly("John Doe");
+                .extracting(Customer::getName)
+                .containsExactly("John Doe");
         assertThat(customerRepository.searchByNameWordSubstring("DO"))
-                .extracting(Customer::getName).containsExactly("John Doe");
-        assertThat(customerRepository.searchByNameWordSubstring("hn d"))
-                .isEmpty();
+                .extracting(Customer::getName)
+                .containsExactly("John Doe");
+        assertThat(customerRepository.searchByNameWordSubstring("hn d")).isEmpty();
     }
 
     @Test
     void findAll_returnsEachCustomerOnceEvenWithMultipleOrders() {
-        Customer c = new Customer(); c.setName("John Doe");
-        Order o1 = new Order(); o1.setDescription("A"); o1.setCustomer(c);
-        Order o2 = new Order(); o2.setDescription("B"); o2.setCustomer(c);
+        Customer c = new Customer();
+        c.setName("John Doe");
+        Order o1 = new Order();
+        o1.setDescription("A");
+        o1.setCustomer(c);
+        Order o2 = new Order();
+        o2.setDescription("B");
+        o2.setCustomer(c);
         c.setOrders(List.of(o1, o2));
         customerRepository.save(c);
         entityManager.flush();

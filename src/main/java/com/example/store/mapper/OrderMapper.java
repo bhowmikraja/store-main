@@ -5,8 +5,8 @@ import com.example.store.dto.OrderDTO;
 import com.example.store.dto.ProductOrderDTO;
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
-
 import com.example.store.entity.Product;
+
 import org.mapstruct.Mapper;
 
 import java.util.List;
@@ -19,5 +19,5 @@ public interface OrderMapper {
 
     OrderCustomerDTO orderToOrderCustomerDTO(Customer customer);
 
-    ProductOrderDTO productToProductOrderDTO(Product product);   // ← helper, if needed
+    ProductOrderDTO productToProductOrderDTO(Product product); // ← helper, if needed
 }

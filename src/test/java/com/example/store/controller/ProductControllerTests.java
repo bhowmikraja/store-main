@@ -83,8 +83,7 @@ class ProductControllerTests {
     void testGetProductByIdNotFound() throws Exception {
         when(productRepository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/products/999"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/products/999")).andExpect(status().isNotFound());
     }
 
     @Test

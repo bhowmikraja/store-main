@@ -28,10 +28,10 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public OrderDTO getOrderById(@PathVariable Long id) {
-        return orderRepository.findById(id)
+        return orderRepository
+                .findById(id)
                 .map(orderMapper::orderToOrderDTO)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Order not found: " + id));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found: " + id));
     }
 
     @PostMapping

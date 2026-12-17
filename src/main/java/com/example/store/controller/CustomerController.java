@@ -25,8 +25,7 @@ public class CustomerController {
         if (q == null || q.isBlank()) {
             return customerMapper.customersToCustomerDTOs(customerRepository.findAll());
         }
-        return customerMapper.customersToCustomerDTOs(
-                customerRepository.searchByNameWordSubstring(q.trim()));
+        return customerMapper.customersToCustomerDTOs(customerRepository.searchByNameWordSubstring(q.trim()));
     }
 
     @PostMapping

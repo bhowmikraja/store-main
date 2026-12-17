@@ -14,7 +14,8 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
     List<Customer> findAll();
 
     @EntityGraph(attributePaths = "orders")
-    @Query("""
+    @Query(
+            """
         SELECT c FROM Customer c
         WHERE LOWER(c.name) LIKE CONCAT('%', LOWER(:q), '%')
           AND LOWER(:q) NOT LIKE '% %'

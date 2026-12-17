@@ -95,8 +95,7 @@ class OrderControllerTests {
     void testGetOrderByIdNotFound() throws Exception {
         when(orderRepository.findById(999L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(get("/order/999"))
-                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/order/999")).andExpect(status().isNotFound());
     }
 
     @Test

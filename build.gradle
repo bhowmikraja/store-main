@@ -5,6 +5,7 @@ plugins {
     id 'org.liquibase.gradle' version '2.2.0'
     id 'com.diffplug.spotless' version '6.25.0'
     id 'jacoco'
+    id 'com.google.cloud.tools.jib' version '3.5.2'
 }
 
 group = 'com.example'
@@ -72,5 +73,20 @@ tasks.jacocoTestReport {
             fileTree(dir: it,
                     exclude: ['**/mapper/**', '**/StoreApplication.class'])
         })
+    }
+}
+
+jib {
+    from {
+        image = 'eclipse-temurin:17-jre-alpine'
+    }
+    to {
+        image = "ghcr.io/${System.getenv('GITHUB_REPOSITORY') ?: 'bhowmikraja/store-main'}"
+        tags = [version, 'latest']
+    }
+    container {
+        ports = ['8080']
+        jvmFlags = ['-XX:MaxRAMPercentage=75', '-XX:+UseG1GC']
+        creationTime = 'USE_CURRENT_TIMESTAMP'
     }
 }

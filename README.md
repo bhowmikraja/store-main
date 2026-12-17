@@ -26,10 +26,21 @@ docker run -d \
   postgres -c wal_level=logical
 ```
 
+Alternatively, you can use Docker Compose. To start only PostgreSQL:
+
+```shell
+docker compose up -d postgres
+```
+
 # Running the application
 You should be able to run the service using
 ```shell
 ./gradlew bootRun
+```
+To build the application image locally and start both PostgreSQL and the application:
+```shell
+./gradlew jibDockerBuild
+docker compose up -d --build
 ```
 
 The application uses Liquibase to migrate the schema. Some sample data is provided. You can create more data by reading the documentation in utils/README.md
@@ -39,9 +50,10 @@ An order has an ID, a description, and is associated with the customer which mad
 A customer has an ID, a name, and 0 or more orders.
 
 # API
-Two endpoints are provided:
+Three endpoints are available:
    * /order
    * /customer
+   * /products
 
 Each of them supports a POST and a GET. The data model is circular - a customer owns a number of orders, and that order necessarily refers back to the customer which owns it.
 To avoid loops in the serializer, when writing out a Customer or an Order, they're mapped to CustomerDTO and OrderDTO which contain truncated versions of the dependent object - CustomerOrderDTO and OrderCustomerDTO respectively.

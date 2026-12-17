@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    @EntityGraph(attributePaths = "customer")
+    @EntityGraph(attributePaths = {"customer", "products"})
     List<Order> findAll();
 
-    @EntityGraph(attributePaths = "customer")
+    @EntityGraph(attributePaths = {"customer", "products"})
     Optional<Order> findById(Long id);
 }

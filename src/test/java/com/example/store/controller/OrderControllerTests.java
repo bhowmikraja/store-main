@@ -2,6 +2,7 @@ package com.example.store.controller;
 
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
+import com.example.store.entity.Product;
 import com.example.store.mapper.CustomerMapper;
 import com.example.store.repository.CustomerRepository;
 import com.example.store.repository.OrderRepository;
@@ -96,5 +97,20 @@ class OrderControllerTests {
 
         mockMvc.perform(get("/order/999"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void testGetOrderById_includesProducts() throws Exception {
+        Product product = new Product();
+        product.setId(10L);
+        product.setDescription("Widget");
+        order.setProducts(List.of(product));
+
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+
+        mockMvc.perform(get("/order/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.products[0].id").value(10L))
+                .andExpect(jsonPath("$.products[0].description").value("Widget"));
     }
 }

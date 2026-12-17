@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 4-products
+      author: bhowmikraja@gmail.com
+      comment: Add product table and order_product join table
+      changes:
+        - sqlFile:
+            path: db/changelog/products.sql

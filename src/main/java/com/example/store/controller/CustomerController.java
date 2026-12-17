@@ -2,8 +2,7 @@ package com.example.store.controller;
 
 import com.example.store.dto.CustomerDTO;
 import com.example.store.entity.Customer;
-import com.example.store.mapper.CustomerMapper;
-import com.example.store.repository.CustomerRepository;
+import com.example.store.service.CustomerService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -17,20 +16,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CustomerController {
 
-    private final CustomerRepository customerRepository;
-    private final CustomerMapper customerMapper;
+    private final CustomerService customerService;
 
     @GetMapping
     public List<CustomerDTO> getAllCustomers(@RequestParam(value = "q", required = false) String q) {
-        if (q == null || q.isBlank()) {
-            return customerMapper.customersToCustomerDTOs(customerRepository.findAll());
-        }
-        return customerMapper.customersToCustomerDTOs(customerRepository.searchByNameWordSubstring(q.trim()));
+        return customerService.getAllCustomers(q);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CustomerDTO createCustomer(@RequestBody Customer customer) {
-        return customerMapper.customerToCustomerDTO(customerRepository.save(customer));
+        return customerService.createCustomer(customer);
     }
 }

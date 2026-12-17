@@ -1,34 +1,33 @@
 package com.example.store.controller;
 
+import com.example.store.dto.OrderCustomerDTO;
+import com.example.store.dto.OrderDTO;
+import com.example.store.dto.ProductOrderDTO;
 import com.example.store.entity.Customer;
 import com.example.store.entity.Order;
-import com.example.store.entity.Product;
-import com.example.store.mapper.CustomerMapper;
-import com.example.store.repository.CustomerRepository;
-import com.example.store.repository.OrderRepository;
+import com.example.store.service.OrderService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import lombok.RequiredArgsConstructor;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.ComponentScan;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(OrderController.class)
-@ComponentScan(basePackageClasses = CustomerMapper.class)
-@RequiredArgsConstructor
 class OrderControllerTests {
 
     @Autowired
@@ -38,30 +37,38 @@ class OrderControllerTests {
     private ObjectMapper objectMapper;
 
     @MockitoBean
-    private OrderRepository orderRepository;
+    private OrderService orderService;
 
-    @MockitoBean
-    private CustomerRepository customerRepository;
-
+    private OrderCustomerDTO orderCustomerDTO;
+    private OrderDTO orderDTO;
     private Order order;
     private Customer customer;
 
     @BeforeEach
     void setUp() {
         customer = new Customer();
-        customer.setName("John Doe");
         customer.setId(1L);
+        customer.setName("John Doe");
 
         order = new Order();
-        order.setDescription("Test Order");
         order.setId(1L);
+        order.setDescription("Test Order");
         order.setCustomer(customer);
+
+        // IMPORTANT: instantiate and populate customerOrderDTO
+        orderCustomerDTO = new OrderCustomerDTO();
+        orderCustomerDTO.setId(1L);
+        orderCustomerDTO.setName("John Doe");
+
+        orderDTO = new OrderDTO();
+        orderDTO.setId(1L);
+        orderDTO.setDescription("Test Order");
+        orderDTO.setCustomer(orderCustomerDTO);
     }
 
     @Test
     void testCreateOrder() throws Exception {
-        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        when(orderRepository.save(order)).thenReturn(order);
+        when(orderService.createOrder(any(Order.class))).thenReturn(orderDTO);
 
         mockMvc.perform(post("/order")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -73,39 +80,41 @@ class OrderControllerTests {
 
     @Test
     void testGetOrder() throws Exception {
-        when(orderRepository.findAll()).thenReturn(List.of(order));
+        when(orderService.getAllOrders()).thenReturn(List.of(orderDTO));
 
         mockMvc.perform(get("/order"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$..description").value("Test Order"))
-                .andExpect(jsonPath("$..customer.name").value("John Doe"));
+                .andExpect(jsonPath("$[0].description").value("Test Order"))
+                .andExpect(jsonPath("$[0].customer.name").value("John Doe"));
     }
 
     @Test
     void testGetOrderById() throws Exception {
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderService.getOrderById(1L)).thenReturn(orderDTO);
 
         mockMvc.perform(get("/order/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1L))
-                .andExpect(jsonPath("$.description").value("Test Order"));
+                .andExpect(jsonPath("$.description").value("Test Order"))
+                .andExpect(jsonPath("$.customer.name").value("John Doe"));
     }
 
     @Test
     void testGetOrderByIdNotFound() throws Exception {
-        when(orderRepository.findById(999L)).thenReturn(Optional.empty());
+        when(orderService.getOrderById(999L))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found: 999"));
 
         mockMvc.perform(get("/order/999")).andExpect(status().isNotFound());
     }
 
     @Test
     void testGetOrderById_includesProducts() throws Exception {
-        Product product = new Product();
-        product.setId(10L);
-        product.setDescription("Widget");
-        order.setProducts(List.of(product));
+        ProductOrderDTO productOrderDTO = new ProductOrderDTO();
+        productOrderDTO.setId(10L);
+        productOrderDTO.setDescription("Widget");
+        orderDTO.setProducts(List.of(productOrderDTO));
 
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
+        when(orderService.getOrderById(1L)).thenReturn(orderDTO);
 
         mockMvc.perform(get("/order/1"))
                 .andExpect(status().isOk())
